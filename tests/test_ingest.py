@@ -81,6 +81,10 @@ class SecretScanTest(unittest.TestCase):
 
     def test_clean_text_passes(self):
         self.assertEqual(scan_text("fix token refresh on expiry"), [])
+        # Mid-word "sk-" is not a token shape (real corpus false positive).
+        self.assertEqual(
+            scan_text(".agents/tasks/task-zombie-apocalypse-game/task.json"),
+            [])
 
     def test_credential_filenames(self):
         for path in (".env", "config/.env.production", "credentials.json",

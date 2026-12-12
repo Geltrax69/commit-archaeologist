@@ -199,18 +199,22 @@ _SECRET_NAME = re.compile(
 )
 # Strong credential shapes inside text: drop the document outright.
 # Each pattern is named so findings can be reported without values.
+# The (?<![A-Za-z0-9]) guards keep ordinary words from matching token
+# shapes mid-word (e.g. "task-zombie-..." contains "sk-zombie-...").
 _SECRET_PATTERNS = (
     ("private-key", re.compile(r"-----BEGIN [A-Z ]*PRIVATE KEY-----")),
     ("github-token", re.compile(
-        r"(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|"
-        r"github_pat_[A-Za-z0-9_]{20,}")),
-    ("api-key-sk", re.compile(r"sk-(?:proj-)?[A-Za-z0-9_-]{20,}")),
-    ("aws-access-key", re.compile(r"(AKIA|ASIA)[0-9A-Z]{16}")),
-    ("slack-token", re.compile(r"xox[baprs]-[A-Za-z0-9-]{10,}")),
-    ("google-api-key", re.compile(r"AIza[0-9A-Za-z_-]{35}")),
-    ("gitlab-token", re.compile(r"glpat-[A-Za-z0-9_-]{20,}")),
+        r"(?<![A-Za-z0-9])(ghp|gho|ghu|ghs|ghr)_[A-Za-z0-9]{20,}|"
+        r"(?<![A-Za-z0-9])github_pat_[A-Za-z0-9_]{20,}")),
+    ("api-key-sk", re.compile(
+        r"(?<![A-Za-z0-9])sk-(?:proj-)?[A-Za-z0-9_-]{20,}")),
+    ("aws-access-key", re.compile(r"(?<![A-Za-z0-9])(AKIA|ASIA)[0-9A-Z]{16}")),
+    ("slack-token", re.compile(r"(?<![A-Za-z0-9])xox[baprs]-[A-Za-z0-9-]{10,}")),
+    ("google-api-key", re.compile(r"(?<![A-Za-z0-9])AIza[0-9A-Za-z_-]{35}")),
+    ("gitlab-token", re.compile(r"(?<![A-Za-z0-9])glpat-[A-Za-z0-9_-]{20,}")),
     ("jwt", re.compile(
-        r"eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{5,}")),
+        r"(?<![A-Za-z0-9])eyJ[A-Za-z0-9_-]{10,}\.[A-Za-z0-9_-]{10,}"
+        r"\.[A-Za-z0-9_-]{5,}")),
 )
 # Quoted credential assignments, e.g. password = "hunter2hunter2".
 # Placeholder/fixture values are allowed through.
