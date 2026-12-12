@@ -131,7 +131,7 @@ class ConstantsTests(unittest.TestCase):
 
     def test_gate_constants(self):
         self.assertEqual(MIN_COSINE, 0.10)
-        self.assertEqual(MIN_COVERAGE, 0.5)
+        self.assertEqual(MIN_COVERAGE, 0.3)
         self.assertEqual(LOW_CONFIDENCE_THRESHOLD, 0.15)
 
 
@@ -443,9 +443,9 @@ class AnswerTests(unittest.TestCase):
         self.assertIn("history doesn't cover it", answer.message)
 
     def test_low_confidence_coverage_gate(self):
-        # Strong cosine on one term, but the document covers only a third
-        # of the question: coverage < 0.5 trips the gate on its own.
-        results = self.retriever.search("wallpaper quantum blockchain")
+        # Strong cosine on one term, but the document covers only a quarter
+        # of the question: coverage < MIN_COVERAGE trips the gate on its own.
+        results = self.retriever.search("wallpaper quantum blockchain hedging")
         self.assertTrue(results)
         self.assertLess(results[0].coverage, MIN_COVERAGE)
         self.assertTrue(is_low_confidence(results))

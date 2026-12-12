@@ -60,7 +60,7 @@ matches -- a threshold on the combined score alone can therefore never
 detect a weak match. So an answer is only treated as confident when the best
 combined score is at least ``LOW_CONFIDENCE_THRESHOLD`` (0.15) **and** the
 best TF-IDF cosine clears an absolute floor, ``MIN_COSINE`` (0.10), and
-the best document covers at least ``MIN_COVERAGE`` (half) of the distinct
+the best document covers at least ``MIN_COVERAGE`` (0.3) of the distinct
 query terms. The cosine floor and coverage gate are what actually separate
 "one incidental word in a long commit message" from a document that is
 genuinely about the question. These constants are starting values carried
@@ -123,7 +123,7 @@ BM25_K1 = 1.5
 BM25_B = 0.75
 LOW_CONFIDENCE_THRESHOLD = 0.15
 MIN_COSINE = 0.10
-MIN_COVERAGE = 0.5
+MIN_COVERAGE = 0.3
 
 DOC_TYPES = ("commit", "pr", "issue")
 

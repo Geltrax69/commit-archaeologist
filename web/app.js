@@ -41,7 +41,7 @@ const B = 0.75;               // BM25 length normalisation
 const W_BM25 = 0.6;           // combined-score weight, normalised BM25
 const W_COSINE = 0.4;         // combined-score weight, TF-IDF cosine
 const MIN_COSINE = 0.10;      // best TF-IDF cosine below this => weak
-const MIN_COVERAGE = 0.5;     // top doc covering < this share of query terms => weak
+const MIN_COVERAGE = 0.3;     // top doc covering < this share of query terms => weak
 
 const INDEX_URL = "../data/index.json";
 const MAX_RANKED = 20;        // cards shown in ranked view
