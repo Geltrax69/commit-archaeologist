@@ -1,0 +1,141 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Commit Archaeologist — Crazy Concepts #2</title>
+<meta name="description" content="RAG over Geltrax69's git history: ask why code exists and get the commits, PRs and issues that explain it, each cited to GitHub. Extractive retrieval (BM25 + TF-IDF), no generated answers.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='6' fill='%23201a15'/%3E%3Cpath d='M6 22h20M8 17h16M11 12h10M14 7h4' stroke='%23e8b04b' stroke-width='2.4' stroke-linecap='round'/%3E%3C/svg%3E">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="site-header">
+  <div class="wrap">
+    <p class="eyebrow">Crazy Concepts #2</p>
+    <h1>Commit Archaeologist</h1>
+    <p class="lede">
+      Ask <strong>why this code exists</strong> and dig up the evidence: the commits,
+      pull requests and issues from <strong>Geltrax69</strong>&rsquo;s public repos that
+      explain it, each cited to GitHub. This is extractive retrieval
+      (BM25&nbsp;+&nbsp;TF&#8209;IDF) over git history, not a chatbot:
+      nothing is generated, so nothing is made up.
+    </p>
+    <dl class="stats" id="stats" aria-label="Corpus statistics">
+      <div><dt>Repos</dt><dd id="stat-repos">–</dd></div>
+      <div><dt>Commits</dt><dd id="stat-commits">–</dd></div>
+      <div><dt>PRs</dt><dd id="stat-prs">–</dd></div>
+      <div><dt>Issues</dt><dd id="stat-issues">–</dd></div>
+      <div><dt>Documents</dt><dd id="stat-documents">–</dd></div>
+      <div><dt>Index built</dt><dd id="stat-generated">–</dd></div>
+    </dl>
+  </div>
+</header>
+
+<div class="wrap">
+  <main>
+    <form id="search-form" role="search">
+      <label for="q">Why does this code exist?</label>
+      <div class="search-row">
+        <input id="q" name="q" type="search" autocomplete="off" autofocus
+               placeholder="e.g. Why was the wallpaper cache added?  ( press / to focus )">
+        <button type="submit" id="search-btn">Excavate</button>
+      </div>
+    </form>
+
+    <div class="chips" aria-label="Example questions">
+      <span class="chips-label">Try:</span>
+      <button type="button" class="chip">Why does the wallpaper app cache images?</button>
+      <button type="button" class="chip">How did the campfire simulation get its burn model?</button>
+      <button type="button" class="chip">When was the snake contribution graph added to the profile?</button>
+      <button type="button" class="chip">Why does email threat detection scan attachments?</button>
+    </div>
+
+    <div class="controls">
+      <fieldset class="view-toggle">
+        <legend class="visually-hidden">Result view</legend>
+        <label><input type="radio" name="view" value="ranked" checked> Ranked</label>
+        <label><input type="radio" name="view" value="timeline"> Excavation layers</label>
+      </fieldset>
+
+      <div class="filters">
+        <label class="filter" for="repo-filter">Repo
+          <select id="repo-filter">
+            <option value="">All repos</option>
+          </select>
+        </label>
+        <label class="filter" for="type-filter">Type
+          <select id="type-filter">
+            <option value="">All types</option>
+            <option value="commit">Commits</option>
+            <option value="pr">Pull requests</option>
+            <option value="issue">Issues</option>
+          </select>
+        </label>
+        <label class="toggle">
+          <input type="checkbox" id="breakdown-toggle">
+          Score breakdown
+        </label>
+      </div>
+
+      <p class="status" id="status" role="status" aria-live="polite"></p>
+    </div>
+
+    <section id="results" aria-label="Search results"></section>
+
+    <details class="how">
+      <summary>How the digging works</summary>
+      <div class="how-body">
+        <p>
+          Every commit, pull request and issue is indexed offline into
+          <code>data/index.json</code> (title/message terms weighted ×3, repo and
+          file-path terms weighted for commits, body terms ×1). Your question is
+          tokenised exactly like the corpus — lowercased, split on non-word
+          characters, <code>snake_case</code> and <code>camelCase</code> identifiers
+          also split into sub-tokens, stopwords dropped — then scored two ways:
+        </p>
+        <ul>
+          <li><strong>BM25</strong> (k1&nbsp;=&nbsp;1.5, b&nbsp;=&nbsp;0.75) rewards documents where your
+              terms appear often, discounted by document length and by how common each
+              term is across the history.</li>
+          <li><strong>TF&#8209;IDF cosine</strong> compares the query vector with each document
+              vector, rewarding documents whose overall term mix points the same way
+              as the question.</li>
+        </ul>
+        <p>
+          Combined score&nbsp;=&nbsp;0.6&nbsp;×&nbsp;(BM25&nbsp;/&nbsp;best BM25 in the result set)
+          +&nbsp;0.4&nbsp;×&nbsp;cosine. Repo/type filters narrow the result set before
+          that normalisation. Because the BM25 part is normalised, the top hit always
+          scores at least 0.6 — so confidence is judged on absolute signals instead: a
+          result set is flagged <em>low confidence</em> when the best TF&#8209;IDF cosine
+          is below 0.10 or the top document contains fewer than half of your distinct
+          query terms. In that case the page says so plainly and labels the closest
+          matches as weak rather than pretending.
+        </p>
+        <p>
+          The <strong>excavation layers</strong> view reorders the same hits oldest-first,
+          grouped by year, so you can read how a decision evolved instead of just seeing
+          the single best match.
+        </p>
+        <p>
+          Limits, honestly: this is keyword retrieval over history, not understanding.
+          It can only surface reasons somebody actually wrote down — a commit that says
+          &ldquo;fix stuff&rdquo; explains nothing, and no ranking trick changes that.
+          Synonyms the history never used will miss. That is why every result links to
+          the commit, PR or issue on GitHub — check the evidence.
+        </p>
+      </div>
+    </details>
+  </main>
+
+  <footer>
+    <p>
+      Commit Archaeologist · Crazy Concepts #2 · vanilla HTML/CSS/JS, no framework,
+      no build step, no network calls beyond the index file. Index schema v1.
+      Sibling of Ask My Repos (Crazy Concepts #1).
+    </p>
+  </footer>
+</div>
+
+<script src="app.js"></script>
+</body>
+</html>
